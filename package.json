@@ -13,7 +13,7 @@
     "typescript-eslint": "^8.75.0"
   },
   "name": "ripple",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "main": "out/app/main.js",
   "scripts": {
     "start": "tsc && node scripts/compile.mjs && electron .",
