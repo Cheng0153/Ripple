@@ -9,26 +9,6 @@ module.exports = async function runSmoke(runtime) {
   await webContents.executeJavaScript(
     "window.ctx=document.querySelector('canvas').getContext('2d');ripple.listen(data=>window.cfg=data);true"
   )
-  for (const [i, points] of counts.entries()) {
-    const method = Object.keys(methods)[i % 4]
-    const axis = i % 2 ? 'log' : 'mel'
-    webContents.send('config', {
-      ...config,
-      opacity: 100,
-      method,
-      points,
-      axis,
-      roundness: methods[method].bend * 200,
-    })
-    await new Promise((resolve) => setTimeout(resolve, 350))
-    const img = await webContents.capturePage()
-    const ok = img
-      .crop({ x: 0, y: 0, width: img.getSize().width, height: img.getSize().height - 15 })
-      .toBitmap()
-      .some((v, i) => i % 4 === 3 && v > 128)
-    console.log('Ripple smoke', axis, method, ok)
-    if (!ok) return app.exit(1)
-  }
   async function openEditor() {
     editAppearance()
     await new Promise((resolve) => runtime.editor.webContents.once('did-finish-load', resolve))
@@ -56,6 +36,47 @@ module.exports = async function runSmoke(runtime) {
         code
     )
   const wait = () => new Promise((resolve) => setTimeout(resolve, 200))
+  if (process.platform === 'win32') {
+    console.log('Launch editor created', !!runtime.editor)
+    await until(
+      () => runtime.editor?.isVisible() && runtime.editor.isFocused(),
+      'automatic settings window'
+    )
+    await until(() => check("opacity.value==='50'"), 'initial appearance')
+    const first = runtime.editor
+    await check("opacity.value=63;opacity.dispatchEvent(new Event('input',{bubbles:true}));true")
+    first.hide()
+    app.emit('second-instance')
+    await until(() => first.isVisible() && first.isFocused(), 'restored settings window')
+    if (runtime.editor !== first || !(await check("opacity.value==='63'")))
+      throw Error('Lost appearance draft')
+    await closeEditor()
+    app.emit('second-instance')
+    await until(() => runtime.editor?.isVisible(), 'reopened settings window')
+    await until(() => check("opacity.value==='50'"), 'saved appearance after reopen')
+    console.log('Windows launch, draft preservation and reopen passed')
+    await closeEditor()
+  }
+  for (const [i, points] of counts.entries()) {
+    const method = Object.keys(methods)[i % 4]
+    const axis = i % 2 ? 'log' : 'mel'
+    webContents.send('config', {
+      ...config,
+      opacity: 100,
+      method,
+      points,
+      axis,
+      roundness: methods[method].bend * 200,
+    })
+    await new Promise((resolve) => setTimeout(resolve, 350))
+    const img = await webContents.capturePage()
+    const ok = img
+      .crop({ x: 0, y: 0, width: img.getSize().width, height: img.getSize().height - 15 })
+      .toBitmap()
+      .some((v, i) => i % 4 === 3 && v > 128)
+    console.log('Ripple smoke', axis, method, ok)
+    if (!ok) return app.exit(1)
+  }
   await openEditor()
   await until(() => runtime.editor.isVisible() && runtime.editor.isFocused(), 'focused editor')
   console.log('First open', runtime.editor.isVisible(), runtime.editor.isFocused())

@@ -114,7 +114,12 @@ function start(options: LaunchOptions) {
     }
   )
   app.on('activate', reveal)
-  app.on('second-instance', reveal)
+  function showOnLaunch() {
+    if (options.demo || options.probe) overlayWindow.showInactive()
+    else reveal()
+    if (process.platform === 'win32' && !options.probe) editAppearance()
+  }
+  app.on('second-instance', showOnLaunch)
   screen.on('display-metrics-changed', () => {
     updateOverlayBounds()
     refresh()
@@ -144,8 +149,7 @@ function start(options: LaunchOptions) {
   refresh()
   webContents.once('did-finish-load', () => {
     publish()
-    if (options.demo || options.probe) overlayWindow.showInactive()
-    else reveal()
+    showOnLaunch()
   })
   overlayWindow.loadFile(path.join(root, 'index.html'))
 }
