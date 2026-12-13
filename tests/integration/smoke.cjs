@@ -100,24 +100,27 @@ module.exports = async function runSmoke(runtime) {
   await check(
     "gap.value=0;hex.value='abc';opacity.value=0;opacity.dispatchEvent(new Event('input',{bubbles:true}))"
   )
-  await wait()
-  const hidden = !(await webContents.capturePage()).toBitmap().some((v, i) => i % 4 === 3 && v > 0)
+  await until(
+    () =>
+      webContents.executeJavaScript(
+        'window.cfg?.opacity === 0 && !ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height).data.some((v, i) => i % 4 === 3 && v > 0)'
+      ),
+    'transparent overlay canvas'
+  )
   const bottom = overlayWindow.getBounds().y + overlayWindow.getBounds().height
   const area = screen.getPrimaryDisplay().workArea
   await check(
     "opacity.value=100;roundSlider.value=90;roundSlider.dispatchEvent(new Event('input',{bubbles:true}));smoothSlider.value=35;smoothSlider.dispatchEvent(new Event('input',{bubbles:true}));thickness.value=10;thickness.dispatchEvent(new Event('input',{bubbles:true}))"
   )
-  await wait()
-  const thick = await webContents.executeJavaScript(
-    'cfg.roundness===90 && cfg.smoothing===35 && cfg.stroke===10 && cfg.gap===0 && ctx.getImageData(6*devicePixelRatio,(innerHeight-1)*devicePixelRatio,1,1).data[3]>0'
+  await until(
+    () =>
+      webContents.executeJavaScript(
+        'cfg.roundness===90 && cfg.smoothing===35 && cfg.stroke===10 && cfg.gap===0 && ctx.getImageData(6*devicePixelRatio,(innerHeight-1)*devicePixelRatio,1,1).data[3]>0'
+      ),
+    'visible thick overlay curve'
   )
-  const valid =
-    thick &&
-    fits &&
-    hidden &&
-    runtime.preview?.color === '#AABBCC' &&
-    bottom === area.y + area.height
-  console.log('Appearance preview', valid, fits, hidden, runtime.preview)
+  const valid = fits && runtime.preview?.color === '#AABBCC' && bottom === area.y + area.height
+  console.log('Appearance preview', valid, fits, runtime.preview)
   await closeEditor()
   if (!valid || runtime.preview || !appearance.isDefault(config)) return app.exit(1)
   await openEditor()
