@@ -1,3 +1,5 @@
 node_modules/
 dist/
+out/
+assets/ripple.icns
 .npm-local/

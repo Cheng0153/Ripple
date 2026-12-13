@@ -1,0 +1,5 @@
+dist
+.npm-local
+package-lock.json
+assets
+out

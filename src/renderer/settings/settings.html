@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+  />
+  <title>Ripple · 自定义外观</title>
+  <link rel="stylesheet" href="settings.css" />
+  <form>
+    <div class="layout">
+      <div class="left">
+        <main>
+          <header>
+            <div class="row">曲线外观<small>实时预览</small></div>
+            <button type="button" id="current" title="撤销未保存的更改" disabled>还原</button>
+          </header>
+          <div class="group">
+            <div class="choice">
+              <label><input type="checkbox" id="keepPreset" />另存为方案</label
+              ><input
+                type="text"
+                id="presetName"
+                aria-label="方案名称"
+                maxlength="24"
+                placeholder="方案名称"
+                disabled
+              />
+            </div>
+          </div>
+          <div class="group">
+            <section>
+              <label for="hex">线条颜色</label>
+              <div class="row">
+                <input id="picker" type="color" aria-label="选择颜色" /><input
+                  id="hex"
+                  required
+                  maxlength="7"
+                  spellcheck="false"
+                  placeholder="#FFFFFF"
+                  pattern="#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})"
+                />
+              </div>
+            </section>
+            <div class="choice">
+              <label><input type="checkbox" id="keepColor" />收藏颜色</label
+              ><input
+                type="text"
+                id="colorName"
+                aria-label="颜色名称"
+                maxlength="24"
+                placeholder="颜色名称"
+                disabled
+              />
+            </div>
+            <div class="row" id="paletteRow">
+              <select id="palette" aria-label="预设和收藏颜色"></select
+              ><button type="button" id="removeColor">移除</button>
+            </div>
+          </div>
+          <section>
+            <label for="gap">底部间距</label>
+            <div class="row"><input id="gap" type="number" min="0" required /><span>px</span></div>
+          </section>
+          <section>
+            <label for="axis">频率坐标</label
+            ><select id="axis">
+              <option value="mel">Mel</option>
+              <option value="log">对数（Log）</option>
+            </select>
+          </section>
+          <section>
+            <label for="points">采样点数量</label
+            ><select id="points"></select>
+          </section>
+          <div id="metrics"></div>
+        </main>
+        <footer>
+          <p id="hint" role="status"></p>
+          <button id="cancel" type="button">关闭</button
+          ><button type="submit" id="save">保存</button>
+        </footer>
+      </div>
+      <aside>
+        <h2>已保存方案 <small id="total"></small></h2>
+        <p>内置默认只读，可另存为自定义方案。</p>
+        <div id="defaultSlot"></div>
+        <div id="cards"></div>
+        <button type="button" id="undo" hidden>撤销删除</button>
+      </aside>
+    </div>
+  </form>
+  <script src="settings.js"></script>
+</html>
