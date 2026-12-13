@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+<title>Ripple · 自定义外观</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#efe9dc;color:#353933;font:14px "Segoe UI","Microsoft YaHei",sans-serif;accent-color:#27685d}
+form{height:100vh;display:flex;flex-direction:column}
+main{overflow:auto;flex:1;padding:22px 26px 8px}
+header,section,footer,.row,.choice{display:flex;align-items:center;gap:10px}
+header,section,.choice{justify-content:space-between}
+header{font-size:21px;font-weight:600;margin-bottom:18px;letter-spacing:1px}
+small,span{color:#68695e;font-size:12px;font-weight:400}
+header small{color:#27685d;letter-spacing:0}
+header small:before{content:"";display:inline-block;border-radius:50%;width:7px;height:7px;background:#468878;margin-right:6px}
+section{min-height:48px}
+input,select,button{font:inherit;color:inherit;border:1px solid #cfc8b9;background:#faf7ef;border-radius:7px;padding:6px 9px;min-width:0}
+select{flex:1;width:100%;text-overflow:ellipsis}
+button,select,input[type=color],input[type=range],input[type=checkbox]{cursor:pointer}
+button:hover:not(:disabled){filter:brightness(.96)}
+button:disabled{opacity:.45;cursor:default}
+input[type=number]{width:76px;font-variant-numeric:tabular-nums}
+input[type=color]{width:38px;height:32px;padding:2px}
+input[type=range]{margin:0;width:100%;padding:0;display:block;height:18px}
+input[type=checkbox]{margin:0;width:16px;height:16px}
+#hex{width:101px;font:14px monospace}
+.choice{min-height:42px}
+.choice label{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.choice input[type=text]{width:47%;font-size:13px}
+.choice input:disabled{background:transparent;opacity:.65}
+.group{border-bottom:1px solid #d4cebf;padding-bottom:10px;margin-bottom:8px}
+.metric{display:grid;grid-template-columns:100px 1fr 100px;gap:15px;min-height:53px}
+.metric .row{gap:6px}
+footer{justify-content:flex-end;padding:14px 26px;background:#e9e2d3;border-top:1px solid #d8d0bf}
+footer button{min-width:74px;padding:8px 12px}
+button[type=submit]{background:#236557;color:white;border-color:#236557}
+#hint{color:#5c6159;font-size:12px;flex:1;margin:0;line-height:1.5}
+:focus-visible{outline:2px solid #398172;outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(410px,1fr) 270px;flex:1;min-height:0;overflow:auto}
+aside{background:#e7e1d3;border-left:1px solid #d5cdbc;padding:24px 17px 0;display:flex;flex-direction:column;min-height:0}
+aside h2{display:flex;justify-content:space-between;align-items:center;font-size:16px;margin:0 0 6px}
+aside p,.explain{font-size:12px;color:#626459;line-height:1.55;margin:0 0 14px}
+.explain{margin:-3px 0 5px}
+.savedStyle{display:block;width:100%;padding:13px 14px;margin-bottom:10px;text-align:left;border-radius:10px;background:#f7f3e9}
+.savedStyle[aria-pressed=true]{border-color:#317965;box-shadow:inset 0 0 0 1px #317965;background:#f6f8ef}
+.savedStyle b{display:block;overflow-wrap:anywhere;font-size:15px}
+.savedStyle i{display:inline-block;width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002;margin-right:7px}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;font-variant-numeric:tabular-nums}
+.details span{color:#525849}
+.details span:first-child{grid-column:1/-1}
+.metric{min-height:48px}
+#defaultSlot small{position:absolute;right:14px;top:14px;color:#27685d}
+#cards{overflow:auto;min-height:0;flex:1}
+.entry{position:relative}
+.entry b{padding-right:40px}
+.delete{position:absolute;right:7px;top:8px;color:#a14032;background:transparent;border:0;font-size:12px;padding:6px}
+.delete:hover{background:#f6ded4}
+.left{display:flex;flex-direction:column;min-height:0}
+#points,#axis{max-width:182px}
+.details span:last-child{grid-column:1/-1}
+.metric{min-height:44px}
+.group{margin-bottom:4px;padding-bottom:6px}
+header{margin-bottom:10px}
+#hint{grid-column:1/-1;overflow-wrap:anywhere}
+#undo{margin:5px 0}
+#current{font-size:14px;font-weight:400;padding:5px 15px;background:transparent;border-color:#bab5a7}
+@media(max-width:690px){.layout{display:block}aside{border:0;min-height:320px}main{padding:16px}.metric{grid-template-columns:92px 1fr 96px;gap:8px}}
+</style>
+<form>
+<div class="layout"><div class="left"><main>
+<header><div class="row">曲线外观<small>实时预览</small></div><button type="button" id="current" title="撤销未保存的更改" disabled>还原</button></header>
+<div class="group">
+<div class="choice"><label><input type="checkbox" id="keepPreset">另存为方案</label><input type="text" id="presetName" aria-label="方案名称" maxlength="24" placeholder="方案名称" disabled></div>
+</div>
+<div class="group">
+<section><label for="hex">线条颜色</label><div class="row"><input id="picker" type="color" aria-label="选择颜色"><input id="hex" required maxlength="7" spellcheck="false" placeholder="#FFFFFF" pattern="#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})"></div></section>
+<div class="choice"><label><input type="checkbox" id="keepColor">收藏颜色</label><input type="text" id="colorName" aria-label="颜色名称" maxlength="24" placeholder="颜色名称" disabled></div>
+<div class="row" id="paletteRow"><select id="palette" aria-label="预设和收藏颜色"></select><button type="button" id="removeColor">移除</button></div>
+</div>
+<section><label for="gap">底部间距</label><div class="row"><input id="gap" type="number" min="0" required><span>px</span></div></section>
+<section><label for="axis">频率坐标</label><select id="axis"><option value="mel">Mel</option><option value="log">对数（Log）</option></select></section>
+<section><label for="points">采样点数量</label><select id="points"></select></section>
+<div id="metrics"></div>
+</main><footer><p id="hint" role="status"></p><button id="cancel" type="button">关闭</button><button type="submit" id="save">保存</button></footer></div>
+<aside><h2>已保存方案 <small id="total"></small></h2><p>内置默认只读，可另存为自定义方案。</p><div id="defaultSlot"></div><div id="cards"></div><button type="button" id="undo" hidden>撤销删除</button>
+</aside></div>
+</form>
+<script src="spectrum.js"></script><script src="settings.js"></script>
+</html>
